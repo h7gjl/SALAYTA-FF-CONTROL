@@ -215,6 +215,55 @@ def lab_random_color():
     from integration import random_color
     return jsonify(random_color())
 
+
+# Chat-command bot simulator. It accepts commands only for SALAYTA's local test players.
+@app.post("/api/bot/command")
+def bot_command():
+    d=request.get_json(silent=True) or {}
+    pid=str(d.get("player_id","")).strip()
+    message=str(d.get("message","")).strip()
+    if not pid or not message or len(message)>200:
+        return jsonify(error="player_id والرسالة مطلوبان (حد الرسالة 200 حرف)"),400
+    if not message.startswith("!"):
+        return jsonify(ok=True,reply="اكتب !help لعرض الأوامر",executed=False)
+    with db() as con:
+        player=con.execute("SELECT id,nickname,level,status FROM players WHERE id=?",(pid,)).fetchone()
+        if not player:
+            return jsonify(error="هذا المعرّف غير مسجل كلاعب اختبار في SALAYTA"),404
+        cmd=message.split()[0].lower()
+        if cmd=="!help":
+            reply="الأوامر المتاحة: !help, !status, !players, !room"
+            result={"command":cmd,"player_id":pid}
+        elif cmd=="!status":
+            reply=f"البوت يعمل في بيئة SALAYTA التجريبية. اللاعب: {player['nickname']} ({pid})"
+            result={"command":cmd,"player_id":pid,"mode":"offline-test"}
+        elif cmd=="!players":
+            rows=con.execute("SELECT id,nickname,level,status FROM players ORDER BY created_at DESC LIMIT 30").fetchall()
+            names=[f"{x['nickname']} [{x['id']}]" for x in rows]
+            reply="لاعبو الاختبار: "+("، ".join(names) if names else "لا يوجد")
+            result={"command":cmd,"count":len(rows),"players":[dict(x) for x in rows]}
+        elif cmd=="!room":
+            rows=con.execute("SELECT r.id,r.name,r.capacity,COUNT(m.player_id) AS members FROM rooms r LEFT JOIN room_members m ON m.room_id=r.id GROUP BY r.id ORDER BY r.created_at DESC LIMIT 10").fetchall()
+            reply="الغرف التجريبية: "+("؛ ".join(f"{x['name']} ({x['members']}/{x['capacity']})" for x in rows) if rows else "لا توجد غرف")
+            result={"command":cmd,"rooms":[dict(x) for x in rows]}
+        else:
+            reply="أمر غير معروف. اكتب !help"
+            result={"command":cmd,"unknown":True}
+        event(con,"bot.command",{"player_id":pid,"message":message,"reply":reply})
+    return jsonify(ok=True,executed=True,reply=reply,result=result,mode="offline-test")
+
+@app.get("/api/bot/commands")
+def bot_commands():
+    return jsonify(mode="offline-test",commands=[
+        {"command":"!help","description":"عرض الأوامر"},
+        {"command":"!status","description":"حالة بوت الاختبار"},
+        {"command":"!players","description":"قائمة لاعبي الاختبار"},
+        {"command":"!room","description":"معلومات الغرف التجريبية"}
+    ])
+
+# Ensure schema exists under Gunicorn as well as direct Python execution.
+init_db()
+
 if __name__=="__main__":
     init_db()
     app.run(host=os.environ.get("SALAYTA_SIM_HOST","127.0.0.1"),port=int(os.environ.get("PORT","5050")),debug=False)
