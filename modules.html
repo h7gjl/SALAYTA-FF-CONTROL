@@ -21,7 +21,7 @@ textarea{min-height:120px;resize:vertical}.btn{cursor:pointer;margin:6px 0}.out{
 </style></head>
 <body><main>
 <header class="head"><div><h1>SALAYTA FF CONTROL</h1><div class="sub">TOOLS & DIAGNOSTICS</div></div><a href="./index.html">العودة للرئيسية ←</a></header>
-<nav><button class="active" data-tab="version">إصدار اللعبة</button><button data-tab="analyzer">محلل البيانات</button><button data-tab="lab">بيانات الاختبار</button></nav>
+<nav><button class="active" data-tab="version">إصدار اللعبة</button><button data-tab="analyzer">محلل البيانات</button><button data-tab="protobuf">Protobuf</button><button data-tab="lab">بيانات الاختبار</button></nav>
 <section class="panel active" id="version">
 <h2>فحص إصدار Free Fire</h2><p class="muted">يتطلب تشغيل خدمة Python المرفقة على استضافة تدعم Flask. أدخل رابط الخدمة بعد نشرها.</p>
 <input id="apiBase" placeholder="رابط خدمة SALAYTA مثل https://your-service.example">
@@ -40,6 +40,13 @@ textarea{min-height:120px;resize:vertical}.btn{cursor:pointer;margin:6px 0}.out{
 <button class="btn primary" id="analyze">حلل البيانات</button><button class="btn" id="clearAnalyzer">مسح</button>
 <div class="out" id="analysisOutput">لا توجد نتيجة بعد.</div>
 <div class="warn">تحليل JWT هنا يفك ترميز الأجزاء للعرض فقط ولا يتحقق من التوقيع أو يثبت صحة الرمز. بيانات Protobuf تحتاج ملف schema المناسب مثل *_pb2.py.</div>
+</section>
+<section class="panel" id="protobuf">
+<h2>محلل Protobuf المحلي</h2><p class="muted">حلل Hex بصيغة Protobuf wire-format على جهازك. لا يتصل بخوادم اللعبة ولا يرسل أي حزم.</p>
+<textarea id="protoHex" placeholder="مثال: 08960112026869"></textarea>
+<button class="btn primary" id="decodeProto">حلل Protobuf</button><button class="btn" id="clearProto">مسح</button>
+<div class="out" id="protoOutput">بانتظار بيانات Hex.</div>
+<div class="warn">هذا تحليل بنية الحقول فقط. لمعرفة معنى كل حقل بدقة نحتاج ملف .proto المطابق لإصدار الرسالة. لا تلصق رموز دخول أو أسراراً.</div>
 </section>
 <section class="panel" id="lab">
 <h2>بيانات اختبار محلية</h2><p class="muted">إنشاء سجل وهمي واضح أنه للاختبار فقط، دون إنشاء حساب لعبة أو الاتصال بـ Garena.</p>
@@ -75,4 +82,29 @@ $('clearAnalyzer').onclick=()=>{$('rawData').value='';$('analysisOutput').textCo
 let labRecord=null;
 $('makeLab').onclick=()=>{const id='LAB-'+Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();labRecord={record_type:'SALAYTA_LOCAL_TEST_ONLY',test_id:id,created_at:new Date().toISOString(),game_account_created:false,remote_request_sent:false};$('labOutput').textContent=JSON.stringify(labRecord,null,2);};
 $('copyLab').onclick=async()=>{if(!labRecord)return $('labOutput').textContent='أنشئ سجل اختبار أولاً.';try{await navigator.clipboard.writeText(JSON.stringify(labRecord,null,2));$('labOutput').textContent='تم نسخ سجل الاختبار:\n'+JSON.stringify(labRecord,null,2);}catch{$('labOutput').textContent='تعذر النسخ؛ حدد النص وانسخه يدوياً.';}};
+
+// Offline protobuf wire-format decoder (no schema guessing, no network).
+function readVarint(bytes,state){
+ let value=0n,shift=0n;
+ for(let n=0;n<10;n++){if(state.i>=bytes.length)throw Error('Varint غير مكتمل');const b=bytes[state.i++];value|=BigInt(b&127)<<shift;if(!(b&128))return value.toString();shift+=7n;}
+ throw Error('Varint أطول من الحد المسموح');
+}
+function decodeProtoHex(hex){
+ const clean=hex.replace(/\\s/g,'');if(!clean||clean.length%2||!/^[0-9a-f]+$/i.test(clean))throw Error('أدخل Hex صحيحاً بطول زوجي');
+ const bytes=Uint8Array.from(clean.match(/../g),x=>parseInt(x,16)),s={i:0},fields=[];
+ while(s.i<bytes.length){
+  if(fields.length>=1000)throw Error('تجاوزت البيانات حد 1000 حقل');
+  const tag=Number(readVarint(bytes,s)),field=tag>>>3,wire=tag&7;if(!field)throw Error('رقم الحقل صفر غير صالح');
+  const item={field,wire_type:wire};
+  if(wire===0)item.value=readVarint(bytes,s);
+  else if(wire===1||wire===5){const n=wire===1?8:4;if(s.i+n>bytes.length)throw Error('حقل ثابت غير مكتمل');item.hex=Array.from(bytes.slice(s.i,s.i+n),b=>b.toString(16).padStart(2,'0')).join('');s.i+=n;}
+  else if(wire===2){const n=Number(readVarint(bytes,s));if(!Number.isSafeInteger(n)||n>bytes.length-s.i)throw Error('طول الحقل يتجاوز البيانات');const part=bytes.slice(s.i,s.i+n);s.i+=n;item.length=n;item.hex=Array.from(part,b=>b.toString(16).padStart(2,'0')).join('');try{item.utf8_preview=new TextDecoder('utf-8',{fatal:true}).decode(part)}catch{item.utf8_preview=null}}
+  else throw Error('Wire type '+wire+' غير مدعوم');
+  fields.push(item);
+ }
+ return fields;
+}
+$('decodeProto').onclick=()=>{try{$('protoOutput').textContent=JSON.stringify(decodeProtoHex($('protoHex').value),null,2)}catch(e){$('protoOutput').textContent='خطأ: '+e.message}};
+$('clearProto').onclick=()=>{$('protoHex').value='';$('protoOutput').textContent='تم المسح.'};
+
 </script></body></html>
