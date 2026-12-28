@@ -2,12 +2,42 @@
 Offline only: no Free Fire/Garena connections, packet crafting, or live-account actions.
 """
 from flask import Flask, jsonify, request, render_template_string
-import sqlite3, os, json, time, uuid
+import sqlite3, os, json, time, uuid, hmac, ipaddress
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("SALAYTA_SIM_DB", BASE / "salayta_sim.db"))
 app = Flask(__name__)
+ALLOWED_ORIGINS = {x.strip() for x in os.environ.get('SALAYTA_ALLOWED_ORIGINS', '').split(',') if x.strip()}
+ADMIN_TOKEN = os.environ.get('SALAYTA_ADMIN_TOKEN', '')
+
+@app.before_request
+def protect_api():
+    if not request.path.startswith('/api/') or request.path == '/api/health' or request.method == 'OPTIONS':
+        return None
+    origin = request.headers.get('Origin')
+    if origin and origin not in ALLOWED_ORIGINS:
+        return jsonify(error='Origin غير مسموح'), 403
+    try:
+        is_local = ipaddress.ip_address(request.remote_addr or '127.0.0.1').is_loopback
+    except ValueError:
+        is_local = False
+    if not is_local and (not ADMIN_TOKEN or not hmac.compare_digest(request.headers.get('X-SALAYTA-TOKEN', ''), ADMIN_TOKEN)):
+        return jsonify(error='يلزم رمز إدارة صحيح للوصول عن بُعد'), 401
+
+@app.after_request
+def cors_headers(response):
+    origin = request.headers.get('Origin')
+    if origin and origin in ALLOWED_ORIGINS:
+        response.headers['Access-Control-Allow-Origin'] = origin
+        response.headers['Vary'] = 'Origin'
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-SALAYTA-TOKEN'
+        response.headers['Access-Control-Allow-Methods'] = 'GET, POST, DELETE, OPTIONS'
+    return response
+
+@app.route('/api/<path:unused>', methods=['OPTIONS'])
+def api_preflight(unused):
+    return ('', 204)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY,nickname TEXT NOT NULL,level INTEGER NOT NULL DEFAULT 1,status TEXT NOT NULL DEFAULT 'online',created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,name TEXT NOT NULL,capacity INTEGER NOT NULL DEFAULT 4,status TEXT NOT NULL DEFAULT 'waiting',created_at INTEGER NOT NULL);
@@ -27,7 +57,7 @@ def rd(row): return dict(row) if row else None
 @app.get("/")
 def home(): return render_template_string(PAGE)
 @app.get("/api/health")
-def health(): return jsonify(ok=True,service="SALAYTA Offline Simulator",mode="offline")
+def health(): return jsonify(ok=True,service="SALAYTA Offline Simulator",mode="offline",remote_admin_token_required=True)
 @app.get("/api/state")
 def state():
     with db() as con:
