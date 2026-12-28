@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>SALAYTA — فهرس الوظائف</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#121e31;--line:#293b57;--txt:#edf4ff;--muted:#9aabc3;--cyan:#35c8ff;--red:#ff7888}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0a1323,#101b2d);color:var(--txt);font-family:system-ui,Tahoma,Arial;padding:18px}
+main{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:23px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:6px}
+a,button,input{font:inherit}a{color:var(--cyan)}button{cursor:pointer;border:1px solid #286080;background:#12364e;color:#eaf8ff;border-radius:10px;padding:9px 12px}
+input{background:#0b1526;border:1px solid var(--line);color:white;border-radius:10px;padding:12px;width:100%;margin:15px 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.pill{background:#17263c;border:1px solid var(--line);padding:8px 12px;border-radius:20px;font-size:12px}
+.group{background:#111c2e;border:1px solid var(--line);border-radius:15px;padding:14px;margin:14px 0}
+.group h2{font-size:16px;margin:0 0 12px}.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+.item{border:1px solid #293a53;background:#0d1728;border-radius:12px;padding:11px;min-width:0}
+.name{font-size:13px;font-weight:800;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin:6px 0;line-height:1.6}
+.item button{width:100%;font-size:11px}.locked{border-color:#633541;background:#311b25;color:#ffb0ba}
+.details{display:none;color:#c6d4e8;font-size:11px;line-height:1.7;margin-top:9px;border-top:1px solid var(--line);padding-top:8px}
+.note{border-right:3px solid var(--cyan);background:#102338;padding:12px;border-radius:9px;font-size:12px;line-height:1.8;margin:12px 0}
+</style>
+<main><header><div><h1>SALAYTA — فهرس وظائف الملفات</h1><div class="sub">كتالوج مستخرج من FreeFireServer.zip و PARAHEX.py</div></div><a href="./index.html">العودة للتطبيق</a></header>
+<div class="note">هذه الصفحة تعرض أسماء الوظائف الموجودة بالمصدر وتفاصيل تصنيفها. الأزرار لا تشغّل خادم Garena ولا ترسل حزم للعبة. الوظائف المرتبطة بتسجيل الدخول الحقيقي أو تعديل الحسابات والجلسات أو التحكم بالمباريات معطّلة. التشغيل المتاح فعلياً يكون داخل محاكي SALAYTA المستقل.</div>
+<div class="stats"><span class="pill" id="total"></span><span class="pill">PARAHEX.py: 51 دالة</span><span class="pill">FreeFireServer handlers: 97</span><span class="pill">TCP handlers: 17</span></div>
+<input id="search" placeholder="ابحث باسم الوظيفة..." autocomplete="off">
+<div id="catalog"></div>
+</main>
+<script>
+const groups=[
+{name:"PARAHEX.py — الدوال الأصلية",items:["nxtrnk","build_final","parse_results","giaima","random_evo","sleep_send","send_th","auto_restart","to_bytes","handle_sq","generate_msdk","auto_update","isBot","create_grp","get_name","ghost_packet","change_squad","SendSquadInfo","GeTSQDaTa","send_inv","grp_handler","send_sticker","send_joiner","leavesq","open_teamcode","join_group","GenJoinSquadsPacket","find_key","generate_random_hex_color","generate_random_color","EquipEmote","get_chat_type","auth_chat","quit_chat","join_global","Open_sq","ghost_name","Emote_Maker","Ghost","bundle_ask","join_team","encrypt_packet","decrypt_packet","CreateProto","DecodE_HeX","EnC_Uid","AntiDetectId","GeneRaTePk","GenResponsMsg","decrypt_api","encrypt_api"],kind:"para"},
+{name:"FreeFireServer — معالجات API",items:["AccountMatchStats","ApproveJoinClanApplication","Billboard","CSVConfig","ChangeClothes","ChangeMemberTypeByCaptain","ChooseBanner","ChooseEmote","ChooseHeadPic","ChooseLoadout","ChooseRegion","ChooseShow","ChooseSlots","ConfirmFriendRequest","CreateClan","DeclineFriendRequest","DeclineJoinClanApplication","DismissClan","EPClaimBadge","EPPurchase","EPPurchaseBadge","EquipSkill","ExchangeGachaExtraReward","FuzzySearchAccountByName","GetAccountInfoByAccountID","GetActivityDesc","GetAds","GetAdvert","GetAgoraToken","GetAttendanceList","GetAvatarSkillSlots","GetBackpack","GetBroadcastList","GetBundle","GetCBTGiftsAnnouncement","GetClanInfoByClanName","GetClanMembers","GetClanWeekLeaderboardInfo","GetDailyLeaderboardByAccountID","GetEPInfo","GetFacebookFriend","GetFriend","GetFriendIDs","GetFriendRequestList","GetGachaDesc","GetGachaInfo","GetGachaSpecialExchangeDesc","GetGiftStore","GetGiftStoreDetails","GetLoginData","GetMailList","GetNewPlayerRewardsList","GetPlatformProfile","GetPlayerPersonalShow","GetPlayerRankingInfo","GetPlayerStats","GetPresenceByAccountIds","GetProfiles","GetRebateReward","GetRoomList","GetScrollMarquee","GetSkills","GetStore","GetTopNDailyLeaderboard","GetUnlockProfileInfo","GetVeteranRewardList","GetWallet","LinkFacebookAccount","Login","LoginGetBroadcast","LoginGetDesc","LoginGetProfile","LoginGetSplash","Logout","MajorLogin","MajorRegister","ModifyClanInfo","ModifyClanName","PlatformLogin","Purchase","PurchaseGacha","QuitClan","ReadCBTGiftsAnnouncement","ReadMail","ReassignCaptain","RemoveClanMember","RemoveFriend","RenamePet","RequestAddingFriend","SelectProfile","SetShowRank","UnlockProfile","UnlockSkillSlot","_authGate","_loginDescData","_shared","_stubs"],kind:"api"},
+{name:"FreeFireServer — TCP / Rooms / Matchmaking",items:["GameOpeningInfo","MatchmakingCancel","MatchmakingDropMatch","MatchmakingStart","PresenceList","RoomChange","RoomCountDown","RoomCreate","RoomCreateRule","RoomInfo","RoomJoin","RoomKick","RoomLeave","RoomList","RoomSetReady","RoomStart","RoomSwitchSeat"],kind:"tcp"}
+];
+const restricted=new Set(["auto_update","auth_chat","ghost_packet","change_squad","send_inv","send_sticker","send_joiner","leavesq","open_teamcode","join_group","GenJoinSquadsPacket","EquipEmote","quit_chat","join_global","Open_sq","Emote_Maker","Ghost","join_team","AntiDetectId","GeneRaTePk","GenResponsMsg","MajorLogin","MajorRegister","PlatformLogin","Login","Logout","LinkFacebookAccount","Purchase","PurchaseGacha","EPPurchase","EPPurchaseBadge","EPClaimBadge","ChangeClothes","ChooseEmote","CreateClan","RemoveClanMember","RemoveFriend","RequestAddingFriend","ConfirmFriendRequest","RoomCreate","RoomJoin","RoomKick","RoomStart","MatchmakingStart","MatchmakingCancel","MatchmakingDropMatch"]);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const q=document.getElementById('search').value.toLowerCase().trim();let total=0;let html='';
+for(const g of groups){const items=g.items.filter(n=>n.toLowerCase().includes(q));if(!items.length)continue;total+=items.length;html+='<section class="group"><h2>'+esc(g.name)+' <small>('+items.length+')</small></h2><div class="items">';
+for(const n of items){const blocked=restricted.has(n)||g.kind!=="para";const label=blocked?'تشغيل مباشر معطّل':'أداة محلية / غير موصولة';const msg=blocked?'هذه الوظيفة تتعامل مع بروتوكول اللعبة أو حسابات/جلسات أو خادم غير رسمي. تظهر في الفهرس فقط ولا يوجد زر يرسل أوامر إلى Garena.':'اسم الدالة مستخرج من الملف. لم يتم ربط تنفيذها تلقائياً؛ يلزم تدقيق المصدر واعتماد اختبار آمن قبل تشغيلها.';
+html+='<article class="item"><div class="name">'+esc(n)+'</div><div class="meta">'+label+'</div><button class="'+(blocked?'locked':'')+'" onclick="toggle(this)">'+(blocked?'عرض سبب التعطيل':'عرض التفاصيل')+'</button><div class="details">'+msg+'</div></article>'}
+html+='</div></section>'}
+document.getElementById('catalog').innerHTML=html||'<div class="group">لا توجد نتائج مطابقة</div>';document.getElementById('total').textContent='النتائج المعروضة: '+total+' / '+groups.reduce((a,g)=>a+g.items.length,0)}
+function toggle(b){const d=b.nextElementSibling;d.style.display=d.style.display==='block'?'none':'block'}
+document.getElementById('search').addEventListener('input',render);render();
+</script></html>
