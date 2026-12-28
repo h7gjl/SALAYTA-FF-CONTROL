@@ -76,6 +76,7 @@
       <button class="tab" data-view="rooms">الغرف</button>
       <button class="tab" data-view="notes">الملاحظات</button>
       <button class="tab" data-view="settings">الإعدادات</button>
+      <button class="tab" data-view="lab">المختبر والوظائف</button>
       <a class="tab" href="./server.html">لوحة الخادم</a>
       <a class="tab" href="./modules.html">أدوات الفحص</a>
       <a class="tab" href="./functions.html">فهرس الوظائف</a>
@@ -120,6 +121,13 @@
       <div class="muted" id="noteStatus"></div>
     </section>
 
+    <section id="lab" class="view">
+      <h2 class="section-title">مختبر SALAYTA والوظائف</h2>
+      <div class="notice">أدوات التحليل المحلية وفهرس وظائف الملفات ضمن لوحة التحكم. لا يوجد اتصال بخوادم Garena أو تنفيذ أوامر على حسابات حقيقية.</div>
+      <div class="formrow"><a class="primary" href="./functions.html" style="text-decoration:none;display:inline-flex;align-items:center">فتح فهرس الوظائف</a><a class="secondary" href="./lab.html" style="text-decoration:none;display:inline-flex;align-items:center">فتح المختبر بصفحة مستقلة</a></div>
+      <div class="card" style="padding:8px"><iframe title="مختبر SALAYTA المحلي" src="./lab.html" loading="lazy" style="display:block;width:100%;height:760px;border:0;border-radius:12px;background:#080d18"></iframe></div>
+    </section>
+
     <section id="settings" class="view">
       <h2 class="section-title">الإعدادات</h2>
       <div class="card">
@@ -144,6 +152,7 @@
       <button class="float-action" data-jump="players"><span>♟</span> اللاعبون</button>
       <button class="float-action" data-jump="rooms"><span>▣</span> الغرف</button>
       <button class="float-action" data-jump="notes"><span>✎</span> الملاحظات</button>
+      <button class="float-action" data-jump="lab"><span>⌘</span> المختبر والوظائف</button>
       <div class="float-note">اسحب الشريط العلوي لتحريك القائمة</div>
     </div>
   </div>
