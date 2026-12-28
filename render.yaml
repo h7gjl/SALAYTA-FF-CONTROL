@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: salayta-private-server
+    runtime: python
+    plan: free
+    buildCommand: pip install -r simulator/requirements.txt
+    startCommand: gunicorn --chdir simulator --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: SALAYTA_SIM_HOST
+        value: 0.0.0.0
+      - key: SALAYTA_ALLOWED_ORIGINS
+        value: https://h7gjl.github.io
+      - key: SALAYTA_ADMIN_TOKEN
+        generateValue: true
+      - key: SALAYTA_SIM_DB
+        value: /tmp/salayta_sim.db
