@@ -23,7 +23,7 @@ button{background:#123a55;border-color:#1d7197;cursor:pointer;font-weight:bold}.
 <header><div><h1>SALAYTA FF CONTROL</h1><div class="sub">لوحة إدارة الخادم المستقل</div></div><div class="row" style="flex:0 0 auto"><a href="./index.html">الرئيسية</a><span class="tag" id="status">غير متصل</span></div></header>
 <section class="card">
 <h2>الاتصال بالخادم</h2><p class="muted">شغّل خدمة simulator/app.py على استضافة خاصة محمية بالمصادقة، ثم ضع عنوانها هنا. GitHub Pages يعرض الواجهة فقط ولا يشغّل Python.</p>
-<div class="row"><input id="base" placeholder="https://عنوان-خادمك" autocomplete="url"><button id="connect">اتصال وفحص</button></div><div class="out" id="message">لم يتم الاتصال بعد.</div>
+<div class="row"><input id="base" placeholder="https://عنوان-خادمك" autocomplete="url"><input id="token" type="password" placeholder="رمز الإدارة عند الاتصال عن بُعد"><button id="connect">اتصال وفحص</button></div><div class="out" id="message">لم يتم الاتصال بعد.</div>
 </section>
 <section class="grid" id="stats">
 <div class="card"><small>اللاعبون</small><div class="num">—</div></div><div class="card"><small>الغرف</small><div class="num">—</div></div><div class="card"><small>الفرق</small><div class="num">—</div></div><div class="card"><small>الأحداث</small><div class="num">—</div></div>
@@ -38,9 +38,9 @@ button{background:#123a55;border-color:#1d7197;cursor:pointer;font-weight:bold}.
 </main>
 <script>
 const $=id=>document.getElementById(id);let state=null;
-let base=localStorage.getItem('salayta_server_url')||'';$('base').value=base;
+let base=localStorage.getItem('salayta_server_url')||'';let token=sessionStorage.getItem('salayta_server_token')||'';$('base').value=base;$('token').value=token;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function api(path,method='GET',body){if(!base)throw Error('أدخل عنوان الخادم أولاً');let r=await fetch(base.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}
+async function api(path,method='GET',body){if(!base)throw Error('أدخل عنوان الخادم أولاً');let r=await fetch(base.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json','X-SALAYTA-TOKEN':token},body:body===undefined?undefined:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}
 function msg(s){$('message').textContent=s}
 async function refresh(){try{state=await api('/api/state');$('status').textContent='متصل';$('stats').innerHTML=Object.entries(state.counts).map(([k,v])=>'<div class="card"><small>'+esc(k)+'</small><div class="num">'+v+'</div></div>').join('');
 $('players').innerHTML=state.players.map(p=>'<div class="item"><span>'+esc(p.nickname)+'<small>المستوى '+p.level+'</small></span><button class="danger" onclick="removeItem(\'/api/players/'+p.id+'\')">حذف</button></div>').join('')||'<small>لا يوجد لاعبون</small>';
