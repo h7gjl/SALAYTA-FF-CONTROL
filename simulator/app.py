@@ -185,6 +185,36 @@ async function join(r,p){try{await api('/api/rooms/'+r+'/join','POST',{player_id
 async function del(u){try{await api(u,'DELETE');refresh()}catch(e){alert(e.message)}}
 async function resetDemo(){if(confirm('سيتم حذف كل بيانات المحاكاة. متأكد؟')){await api('/api/demo/reset','POST',{});refresh()}}refresh();
 </script></html>"""
+
+# Offline-only utilities adapted from the supplied code samples.
+@app.get("/api/integration/status")
+def integration_status():
+    from integration import status
+    return jsonify(status())
+
+@app.post("/api/lab/hex/decode")
+def lab_decode_hex():
+    from integration import decode_hex
+    try:
+        body = request.get_json(silent=True) or {}
+        return jsonify(decode_hex(body.get("hex", "")))
+    except (ValueError, TypeError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+@app.post("/api/lab/json/parse")
+def lab_parse_json():
+    from integration import parse_json_text
+    try:
+        body = request.get_json(silent=True) or {}
+        return jsonify(parse_json_text(body.get("json", "")))
+    except (ValueError, TypeError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+@app.get("/api/lab/color")
+def lab_random_color():
+    from integration import random_color
+    return jsonify(random_color())
+
 if __name__=="__main__":
     init_db()
     app.run(host=os.environ.get("SALAYTA_SIM_HOST","127.0.0.1"),port=int(os.environ.get("PORT","5050")),debug=False)
