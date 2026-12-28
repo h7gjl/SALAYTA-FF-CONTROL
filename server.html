@@ -51,7 +51,7 @@ async function act(fn){try{await fn();await refresh()}catch(e){msg('فشل ال�
 window.removeItem=u=>act(()=>api(u,'DELETE'));
 window.joinRoom=(r,p)=>act(()=>api('/api/rooms/'+r+'/join','POST',{player_id:p}));
 window.leaveRoom=(r,p)=>act(()=>api('/api/rooms/'+r+'/leave','POST',{player_id:p}));
-$('connect').onclick=()=>{base=$('base').value.trim().replace(/\/$/,'');localStorage.setItem('salayta_server_url',base);refresh()};
+$('connect').onclick=()=>{base=$('base').value.trim().replace(/\/$/,'');token=$('token').value;localStorage.setItem('salayta_server_url',base);sessionStorage.setItem('salayta_server_token',token);refresh()};
 $('refresh').onclick=refresh;
 $('addPlayer').onclick=()=>act(()=>api('/api/players','POST',{nickname:$('nickname').value,level:Number($('level').value)}));
 $('addRoom').onclick=()=>act(()=>api('/api/rooms','POST',{name:$('roomName').value,capacity:Number($('capacity').value)}));
