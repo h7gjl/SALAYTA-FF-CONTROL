@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>SALAYTA — مختبر محلي</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#121e31;--line:#293b57;--txt:#edf4ff;--muted:#9aabc3;--cyan:#35c8ff}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:linear-gradient(145deg,#0a1323,#101b2d);color:var(--txt);font-family:system-ui,Tahoma,Arial}main{max-width:850px;margin:auto}h1{font-size:23px}.muted{color:var(--muted);font-size:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}input,textarea,button{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#091321;color:var(--txt);margin:6px 0;font:inherit}textarea{min-height:100px;direction:ltr;text-align:left}button{background:#123b57;border:0;cursor:pointer;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#07101d;padding:12px;border-radius:9px;direction:ltr;text-align:left}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tag{color:#8fe5ff}
+</style></head><body><main>
+<h1>SALAYTA — المختبر المحلي</h1><p class="muted">أدوات تحليل محلية مدمجة من الملفات المرفوعة. لا يوجد اتصال بـ Garena ولا إرسال لحزم اللعبة.</p>
+<section class="card"><h3>إعداد الاتصال بمحاكي SALAYTA</h3>
+<input id="api" value="https://salayta-private-server-m3zt.onrender.com" placeholder="رابط API">
+<input id="token" type="password" placeholder="رمز الإدارة X-SALAYTA-TOKEN">
+<button onclick="check()">فحص حالة المختبر</button><div id="status" class="muted"></div></section>
+<section class="card"><h3>تحليل Hex</h3><textarea id="hex" placeholder="48656c6c6f"></textarea><button onclick="decode()">فك Hex محلياً</button><pre id="hexout">النتيجة تظهر هنا</pre></section>
+<section class="card"><h3>فحص JSON</h3><textarea id="json" placeholder='{"player":"demo","level":1}'></textarea><button onclick="parseJson()">تحليل JSON محلياً</button><pre id="jsonout">النتيجة تظهر هنا</pre></section>
+<section class="card"><h3>لون عشوائي للواجهة</h3><button onclick="color()">توليد لون</button><pre id="colorout">—</pre></section>
+<p><a href="./functions.html" style="color:#8fe5ff">العودة إلى فهرس الوظائف</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const base=()=> $('api').value.trim().replace(/\/$/,'');
+async function call(path,method='GET',body){const headers={'Content-Type':'application/json'};if($('token').value)headers['X-SALAYTA-TOKEN']=$('token').value;const r=await fetch(base()+path,{method,headers,body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));return d}
+async function run(fn,out){try{$(out).textContent=JSON.stringify(await fn(),null,2)}catch(e){$(out).textContent='خطأ: '+e.message}}
+function check(){run(()=>call('/api/integration/status'),'status')}
+function decode(){run(()=>call('/api/lab/hex/decode','POST',{hex:$('hex').value}),'hexout')}
+function parseJson(){run(()=>call('/api/lab/json/parse','POST',{json:$('json').value}),'jsonout')}
+function color(){run(()=>call('/api/lab/color'),'colorout')}
+</script></body></html>
