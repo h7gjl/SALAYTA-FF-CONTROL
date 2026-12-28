@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SALAYTA">
+  <meta name="description" content="SALAYTA FF CONTROL — رفيق تنظيم فرق وغرف Free Fire">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>SALAYTA FF CONTROL</title>
+  <style>
+    :root{--bg:#080c16;--panel:#111a2a;--panel2:#172338;--line:#263752;--cyan:#35c8ff;--red:#ff5364;--muted:#93a5bf;--white:#f4f8ff;--green:#42d69a}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 15% 0%,#152b45 0%,transparent 42%),var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:720px;margin:0 auto;padding:22px 0 32px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 2px 20px}
+    .brand{font-size:26px;font-weight:950;letter-spacing:2px}
+    .sub{font-size:9px;letter-spacing:2px;color:var(--cyan);font-weight:800;margin-top:4px}
+    .status{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:8px 11px;background:#101a29}
+    .status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:6px}
+    .tabs{display:flex;gap:7px;overflow:auto;padding:0 0 12px;scrollbar-width:none}
+    .tab{white-space:nowrap;border:1px solid var(--line);color:#c4d2e6;background:#101827;border-radius:13px;padding:10px 14px;font-size:12px;font-weight:800}
+    .tab.active{background:var(--cyan);color:#03111b;border-color:var(--cyan)}
+    .view{display:none}.view.active{display:block}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .card{background:linear-gradient(145deg,#17253a,#101827);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 10px 28px #0003}
+    .card h3{font-size:13px;margin:0 0 7px}
+    .muted{color:var(--muted);font-size:11px;line-height:1.7}
+    .metric{font-size:19px;font-weight:900;margin-top:9px}
+    .section{margin-top:14px}
+    .section-title{font-size:14px;font-weight:900;margin:0 0 10px}
+    .action{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#111c2c;margin-top:8px}
+    .ico{width:35px;height:35px;border-radius:11px;background:#0b2435;color:var(--cyan);display:grid;place-items:center;font-size:17px}
+    .action b{font-size:12px}.action small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .formrow{display:flex;gap:8px;margin:10px 0}
+    input,textarea{width:100%;border:1px solid var(--line);background:#0a1220;color:white;border-radius:12px;padding:12px;outline:none;font-size:13px}
+    textarea{min-height:80px;resize:vertical}
+    input:focus,textarea:focus{border-color:var(--cyan)}
+    .primary{border:0;background:var(--cyan);color:#04111b;font-weight:900;border-radius:12px;padding:11px 14px;font-size:12px}
+    .secondary{border:1px solid var(--line);background:#172338;color:white;border-radius:11px;padding:9px 12px;font-size:11px}
+    .danger{border:1px solid #6c2c3b;background:#321923;color:#ff9aa5;border-radius:10px;padding:7px 10px;font-size:10px}
+    .item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101a29;border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:8px}
+    .item strong{font-size:12px}.item small{display:block;color:var(--muted);font-size:10px;margin-top:4px;word-break:break-word}
+    .empty{padding:20px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:14px;margin-top:10px}
+    .notice{border-right:3px solid var(--cyan);background:#102235;padding:12px;border-radius:10px;color:#bfd6e8;font-size:11px;line-height:1.8;margin-top:13px}
+    .footer{text-align:center;color:#61748f;font-size:9px;margin:24px 0 6px}
+    /* in-app draggable menu */
+    .float-panel{position:fixed;z-index:20;top:calc(env(safe-area-inset-top) + 105px);left:12px;width:218px;max-width:calc(100vw - 24px);touch-action:none;filter:drop-shadow(0 12px 28px #0008)}
+    .float-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101e31;border:1px solid #28769a;border-radius:15px;padding:12px;color:white;touch-action:none}
+    .float-head .brandmini{font-size:11px;font-weight:950;letter-spacing:1px}
+    .float-head button{background:#1b3048;border:0;color:var(--cyan);width:27px;height:27px;border-radius:8px;font-size:16px}
+    .float-body{margin-top:7px;background:#0d1727ed;backdrop-filter:blur(18px);border:1px solid #29435e;border-radius:16px;padding:8px}
+    .float-action{width:100%;display:flex;align-items:center;gap:10px;border:0;background:#142238;color:#eef7ff;border-radius:10px;padding:11px;margin:4px 0;text-align:right;font-size:11px;font-weight:800}
+    .float-action span{color:var(--cyan);font-size:15px;width:20px;text-align:center}
+    .float-note{font-size:9px;color:#90a8c2;text-align:center;padding:7px 2px 2px}
+    .bubble{position:fixed;z-index:21;left:14px;top:calc(env(safe-area-inset-top) + 100px);width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#183e5b,#0b192a);border:1px solid var(--cyan);color:var(--cyan);font-weight:1000;font-size:11px;box-shadow:0 10px 25px #0008;display:none;touch-action:none}
+    .toast{position:fixed;z-index:40;bottom:calc(env(safe-area-inset-bottom) + 22px);left:50%;transform:translateX(-50%);background:#e9f7ff;color:#071522;border-radius:12px;padding:10px 14px;font-size:11px;font-weight:800;box-shadow:0 8px 25px #0007;display:none;max-width:90vw;text-align:center}
+    @media(min-width:600px){.app{padding-top:35px}.float-panel{left:24px}.bubble{left:24px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div><div class="brand">SALAYTA</div><div class="sub">FF CONTROL CENTER</div></div>
+      <div class="status"><i></i> وضع مستقل</div>
+    </header>
+
+    <nav class="tabs" aria-label="التنقل">
+      <button class="tab active" data-view="home">الرئيسية</button>
+      <button class="tab" data-view="players">اللاعبون</button>
+      <button class="tab" data-view="rooms">الغرف</button>
+      <button class="tab" data-view="notes">الملاحظات</button>
+      <button class="tab" data-view="settings">الإعدادات</button>
+    </nav>
+
+    <section id="home" class="view active">
+      <div class="grid">
+        <div class="card"><h3>حالة التطبيق</h3><div class="muted">SALAYTA Companion</div><div class="metric">جاهز</div></div>
+        <div class="card"><h3>البيانات المحفوظة</h3><div class="muted">على هذا الجهاز فقط</div><div class="metric" id="savedCount">0</div></div>
+      </div>
+      <div class="section">
+        <h2 class="section-title">مركز التحكم السريع</h2>
+        <div class="action"><div class="ico">♟</div><div><b>إدارة الفريق</b><small>أسماء اللاعبين وملاحظاتك عليهم</small></div></div>
+        <div class="action"><div class="ico">⌂</div><div><b>إدارة الغرف</b><small>حفظ أكواد الغرف ومعلوماتها</small></div></div>
+        <div class="action"><div class="ico">⌘</div><div><b>قائمة الأوامر</b><small>اختصارات محلية داخل SALAYTA</small></div></div>
+      </div>
+      <div class="notice">هذا التطبيق رفيق تنظيم مستقل. لا يتصل بخوادم Garena ولا يغيّر مجريات المباراة أو يتحكم باللاعبين الآخرين.</div>
+    </section>
+
+    <section id="players" class="view">
+      <h2 class="section-title">إدارة اللاعبين</h2>
+      <div class="muted">أضف أعضاء فريقك لتنظيم القائمة محلياً.</div>
+      <div class="formrow"><input id="playerInput" placeholder="اسم اللاعب أو UID" maxlength="60"><button class="primary" id="addPlayer">إضافة</button></div>
+      <div id="playersList"></div>
+    </section>
+
+    <section id="rooms" class="view">
+      <h2 class="section-title">إدارة الغرف</h2>
+      <div class="muted">احفظ كود الغرفة واسمها وملاحظاتك للرجوع إليها.</div>
+      <div class="formrow"><input id="roomName" placeholder="اسم الغرفة" maxlength="40"></div>
+      <div class="formrow"><input id="roomCode" placeholder="كود الغرفة" inputmode="numeric" maxlength="24"></div>
+      <div class="formrow"><button class="primary" id="addRoom">حفظ الغرفة</button></div>
+      <div id="roomsList"></div>
+    </section>
+
+    <section id="notes" class="view">
+      <h2 class="section-title">ملاحظات القائد</h2>
+      <div class="muted">خطط الفريق، مواعيد اللعب، أو ملاحظات الجولة.</div>
+      <textarea id="noteInput" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+      <div class="formrow"><button class="primary" id="saveNote">حفظ الملاحظات</button><button class="secondary" id="clearNote">مسح</button></div>
+      <div class="muted" id="noteStatus"></div>
+    </section>
+
+    <section id="settings" class="view">
+      <h2 class="section-title">الإعدادات</h2>
+      <div class="card">
+        <div class="action"><div class="ico">◈</div><div><b>واجهة عربية</b><small>اتجاه من اليمين إلى اليسار</small></div></div>
+        <div class="action"><div class="ico">▣</div><div><b>حفظ محلي</b><small>البيانات تبقى في متصفح هذا الجهاز</small></div></div>
+        <div class="action"><div class="ico">♧</div><div><b>قائمة داخل التطبيق</b><small>لا تظهر فوق Free Fire أو التطبيقات الأخرى</small></div></div>
+        <div class="formrow"><button class="danger" id="clearAll">حذف كل بيانات SALAYTA</button></div>
+      </div>
+      <div class="notice">لا تضع كلمات مرور أو بيانات حساسة هنا. إذا مسحت بيانات Safari أو حذفت التطبيق من الشاشة الرئيسية فقد تفقد البيانات المحلية.</div>
+    </section>
+
+    <div class="footer">SALAYTA • FF CONTROL • PWA v0.2</div>
+  </main>
+
+  <div class="float-panel" id="floatPanel">
+    <div class="float-head" id="dragHandle">
+      <div class="brandmini">⚡ SALAYTA MENU</div>
+      <button id="collapseMenu" aria-label="طي القائمة">−</button>
+    </div>
+    <div class="float-body" id="floatBody">
+      <button class="float-action" data-jump="home"><span>⌂</span> الرئيسية</button>
+      <button class="float-action" data-jump="players"><span>♟</span> اللاعبون</button>
+      <button class="float-action" data-jump="rooms"><span>▣</span> الغرف</button>
+      <button class="float-action" data-jump="notes"><span>✎</span> الملاحظات</button>
+      <div class="float-note">اسحب الشريط العلوي لتحريك القائمة</div>
+    </div>
+  </div>
+  <button class="bubble" id="showMenu">SALAYTA</button>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  let players = load('salayta_players', []);
+  let rooms = load('salayta_rooms', []);
+  const toast = message => { $('toast').textContent = message; $('toast').style.display='block'; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').style.display='none',2100); };
+  const persist = () => {
+    localStorage.setItem('salayta_players', JSON.stringify(players));
+    localStorage.setItem('salayta_rooms', JSON.stringify(rooms));
+    $('savedCount').textContent = players.length + rooms.length;
+  };
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+  document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.jump)));
+
+  function renderPlayers(){
+    $('playersList').innerHTML = players.length ? '' : '<div class="empty">ما أضفت لاعبين لحد الآن</div>';
+    players.forEach((p,i)=>{
+      const el=document.createElement('div'); el.className='item';
+      const info=document.createElement('div'); info.innerHTML='<strong></strong><small>عضو فريق • سجل محلي</small>'; info.querySelector('strong').textContent=p;
+      const del=document.createElement('button'); del.className='danger'; del.textContent='حذف'; del.onclick=()=>{players.splice(i,1);persist();renderPlayers();toast('تم حذف اللاعب من قائمتك');};
+      el.append(info,del); $('playersList').append(el);
+    });
+  }
+  $('addPlayer').onclick=()=>{
+    const name=$('playerInput').value.trim();
+    if(!name)return toast('اكتب اسم اللاعب أولاً');
+    players.push(name); $('playerInput').value=''; persist(); renderPlayers(); toast('تمت إضافة اللاعب');
+  };
+
+  function renderRooms(){
+    $('roomsList').innerHTML = rooms.length ? '' : '<div class="empty">لا توجد غرف محفوظة</div>';
+    rooms.forEach((r,i)=>{
+      const el=document.createElement('div'); el.className='item';
+      const info=document.createElement('div'); info.innerHTML='<strong></strong><small></small>';
+      info.querySelector('strong').textContent=r.name || 'غرفة بدون اسم';
+      info.querySelector('small').textContent='الكود: '+r.code;
+      const del=document.createElement('button'); del.className='danger'; del.textContent='حذف'; del.onclick=()=>{rooms.splice(i,1);persist();renderRooms();toast('تم حذف الغرفة');};
+      el.append(info,del); $('roomsList').append(el);
+    });
+  }
+  $('addRoom').onclick=()=>{
+    const name=$('roomName').value.trim(), code=$('roomCode').value.trim();
+    if(!code)return toast('أدخل كود الغرفة');
+    rooms.push({name,code}); $('roomName').value=''; $('roomCode').value=''; persist(); renderRooms(); toast('تم حفظ الغرفة');
+  };
+
+  $('noteInput').value=localStorage.getItem('salayta_note')||'';
+  $('saveNote').onclick=()=>{localStorage.setItem('salayta_note',$('noteInput').value);$('noteStatus').textContent='تم حفظ الملاحظات على هذا الجهاز';toast('تم الحفظ');};
+  $('clearNote').onclick=()=>{$('noteInput').value='';localStorage.removeItem('salayta_note');$('noteStatus').textContent='تم مسح الملاحظات';};
+  $('clearAll').onclick=()=>{
+    if(confirm('متأكد من حذف اللاعبين والغرف والملاحظات؟ لا يمكن التراجع.')){
+      players=[];rooms=[];localStorage.removeItem('salayta_note');$('noteInput').value='';persist();renderPlayers();renderRooms();toast('تم حذف بيانات SALAYTA');
+    }
+  };
+  persist();renderPlayers();renderRooms();
+
+  const panel=$('floatPanel'), handle=$('dragHandle'), body=$('floatBody'), collapse=$('collapseMenu'), bubble=$('showMenu');
+  collapse.onclick=()=>{panel.style.display='none';bubble.style.display='block';};
+  bubble.onclick=()=>{panel.style.display='block';bubble.style.display='none';};
+  let dragging=false,startX=0,startY=0,baseX=0,baseY=0;
+  handle.addEventListener('pointerdown',e=>{
+    dragging=true;startX=e.clientX;startY=e.clientY;
+    const rect=panel.getBoundingClientRect();baseX=rect.left;baseY=rect.top;
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const x=Math.max(4,Math.min(window.innerWidth-panel.offsetWidth-4,baseX+e.clientX-startX));
+    const y=Math.max(8,Math.min(window.innerHeight-90,baseY+e.clientY-startY));
+    panel.style.left=x+'px';panel.style.top=y+'px';panel.style.right='auto';
+  });
+  const stop=()=>dragging=false;
+  handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
+
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>
