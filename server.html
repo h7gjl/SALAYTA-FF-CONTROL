@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>SALAYTA | لوحة الخادم المستقل</title>
+<style>
+:root{color-scheme:dark;--bg:#080c16;--panel:#111c2c;--line:#29405c;--cyan:#35c8ff;--muted:#9aacc4}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(ellipse at 15% 0%,#18334c,transparent 45%),var(--bg);color:#f3f7ff;font-family:Arial,Tahoma,sans-serif}
+main{max-width:900px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}.sub,.muted{color:var(--muted);font-size:12px;line-height:1.8}
+a{color:var(--cyan);text-decoration:none;font-size:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+h2{font-size:16px;margin:0 0 10px}input,button{font:inherit;border-radius:10px;padding:10px;border:1px solid var(--line);background:#0d1629;color:#f3f7ff;width:100%;margin:5px 0}
+button{background:#123a55;border-color:#1d7197;cursor:pointer;font-weight:bold}.danger{background:#44212c;border-color:#79394a}.secondary{background:#1b2b42}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:100px}
+.item{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.item small{display:block;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.item button{width:auto;padding:6px 10px}
+.num{font-size:25px;font-weight:800}.tag{border:1px solid #23617b;color:#8bdfff;padding:6px 10px;border-radius:20px}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1424;padding:10px;border-radius:10px;color:#b9d9e8;font-size:12px}
+@media(max-width:500px){body{padding:12px}}
+</style></head>
+<body><main>
+<header><div><h1>SALAYTA FF CONTROL</h1><div class="sub">لوحة إدارة الخادم المستقل</div></div><div class="row" style="flex:0 0 auto"><a href="./index.html">الرئيسية</a><span class="tag" id="status">غير متصل</span></div></header>
+<section class="card">
+<h2>الاتصال بالخادم</h2><p class="muted">شغّل خدمة simulator/app.py على استضافة خاصة محمية بالمصادقة، ثم ضع عنوانها هنا. GitHub Pages يعرض الواجهة فقط ولا يشغّل Python.</p>
+<div class="row"><input id="base" placeholder="https://عنوان-خادمك" autocomplete="url"><button id="connect">اتصال وفحص</button></div><div class="out" id="message">لم يتم الاتصال بعد.</div>
+</section>
+<section class="grid" id="stats">
+<div class="card"><small>اللاعبون</small><div class="num">—</div></div><div class="card"><small>الغرف</small><div class="num">—</div></div><div class="card"><small>الفرق</small><div class="num">—</div></div><div class="card"><small>الأحداث</small><div class="num">—</div></div>
+</section>
+<section class="grid">
+<div class="card"><h2>إدارة اللاعبين</h2><input id="nickname" placeholder="اسم اللاعب"><input id="level" type="number" min="1" max="100" value="1"><button id="addPlayer">إضافة لاعب</button><div id="players"></div></div>
+<div class="card"><h2>إدارة الغرف</h2><input id="roomName" placeholder="اسم الغرفة"><input id="capacity" type="number" min="2" max="16" value="4"><button id="addRoom">إنشاء غرفة</button><div id="rooms"></div></div>
+<div class="card"><h2>إدارة الفرق</h2><input id="clanName" placeholder="اسم الفريق"><input id="clanTag" placeholder="الوسم"><button id="addClan">إنشاء فريق</button><div id="clans"></div></div>
+</section>
+<section class="card"><div class="row"><button id="refresh" class="secondary">تحديث البيانات</button><button id="reset" class="danger">تصفير بيانات الاختبار</button></div><h2>سجل الأحداث</h2><div id="events" class="muted">لا توجد بيانات.</div></section>
+<p class="muted">هذا خادم مستقل لإدارة بيانات تجريبية خاصة بك. لا يسجّل الدخول إلى Free Fire ولا يرسل حزم اللعبة ولا يتحكم بحسابات أو مباريات Garena.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let state=null;
+let base=localStorage.getItem('salayta_server_url')||'';$('base').value=base;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function api(path,method='GET',body){if(!base)throw Error('أدخل عنوان الخادم أولاً');let r=await fetch(base.replace(/\/$/,'')+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}
+function msg(s){$('message').textContent=s}
+async function refresh(){try{state=await api('/api/state');$('status').textContent='متصل';$('stats').innerHTML=Object.entries(state.counts).map(([k,v])=>'<div class="card"><small>'+esc(k)+'</small><div class="num">'+v+'</div></div>').join('');
+$('players').innerHTML=state.players.map(p=>'<div class="item"><span>'+esc(p.nickname)+'<small>المستوى '+p.level+'</small></span><button class="danger" onclick="removeItem(\'/api/players/'+p.id+'\')">حذف</button></div>').join('')||'<small>لا يوجد لاعبون</small>';
+$('rooms').innerHTML=state.rooms.map(r=>'<div class="item"><div><b>'+esc(r.name)+'</b><small>'+r.members.length+'/'+r.capacity+' أعضاء</small>'+r.members.map(m=>'<small>'+esc(m.nickname)+' <a href="#" onclick="leaveRoom(\''+r.id+'\',\''+m.id+'\');return false">إخراج</a></small>').join('')+'</div><div>'+state.players.filter(p=>!r.members.some(m=>m.id===p.id)).map(p=>'<button onclick="joinRoom(\''+r.id+'\',\''+p.id+'\')">ضم '+esc(p.nickname)+'</button>').join('')+'<button class="danger" onclick="removeItem(\'/api/rooms/'+r.id+'\')">حذف</button></div></div>').join('')||'<small>لا توجد غرف</small>';
+$('clans').innerHTML=state.clans.map(c=>'<div class="item"><span>'+esc(c.name)+' ['+esc(c.tag)+']</span><button class="danger" onclick="removeItem(\'/api/clans/'+c.id+'\')">حذف</button></div>').join('')||'<small>لا توجد فرق</small>';
+$('events').innerHTML=state.events.map(e=>'<div class="item"><span>'+esc(e.kind)+'<small>'+esc(e.details)+'</small></span><small>'+new Date(e.created_at*1000).toLocaleString('ar')</small></div>').join('')||'السجل فارغ';msg('تم الاتصال وتحديث البيانات بنجاح.')}catch(e){$('status').textContent='غير متصل';msg('تعذر الاتصال: '+e.message)}}
+async function act(fn){try{await fn();await refresh()}catch(e){msg('فشل التنفيذ: '+e.message)}}
+window.removeItem=u=>act(()=>api(u,'DELETE'));
+window.joinRoom=(r,p)=>act(()=>api('/api/rooms/'+r+'/join','POST',{player_id:p}));
+window.leaveRoom=(r,p)=>act(()=>api('/api/rooms/'+r+'/leave','POST',{player_id:p}));
+$('connect').onclick=()=>{base=$('base').value.trim().replace(/\/$/,'');localStorage.setItem('salayta_server_url',base);refresh()};
+$('refresh').onclick=refresh;
+$('addPlayer').onclick=()=>act(()=>api('/api/players','POST',{nickname:$('nickname').value,level:Number($('level').value)}));
+$('addRoom').onclick=()=>act(()=>api('/api/rooms','POST',{name:$('roomName').value,capacity:Number($('capacity').value)}));
+$('addClan').onclick=()=>act(()=>api('/api/clans','POST',{name:$('clanName').value,tag:$('clanTag').value}));
+$('reset').onclick=()=>{if(confirm('سيتم حذف كل بيانات الخادم التجريبية. متأكد؟'))act(()=>api('/api/demo/reset','POST',{}))};
+if(base)refresh();
+</script></body></html>
