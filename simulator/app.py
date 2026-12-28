@@ -19,7 +19,7 @@ def protect_api():
     if origin and origin not in ALLOWED_ORIGINS:
         return jsonify(error='Origin غير مسموح'), 403
     try:
-        is_local = ipaddress.ip_address(request.remote_addr or '127.0.0.1').is_loopback
+        is_local = (ipaddress.ip_address(request.remote_addr or '127.0.0.1').is_loopback and request.host.split(':')[0] in ('127.0.0.1', 'localhost', '::1'))
     except ValueError:
         is_local = False
     if not is_local and (not ADMIN_TOKEN or not hmac.compare_digest(request.headers.get('X-SALAYTA-TOKEN', ''), ADMIN_TOKEN)):
