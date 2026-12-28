@@ -1,5 +1,5 @@
-const CACHE='salayta-ff-control-v05';
-const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./modules.html','./server.html'];
+const CACHE='salayta-ff-control-v06';
+const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./modules.html','./server.html','./functions.html'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',event=>{
