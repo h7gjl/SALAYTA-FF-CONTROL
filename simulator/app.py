@@ -261,6 +261,18 @@ def bot_commands():
         {"command":"!room","description":"معلومات الغرف التجريبية"}
     ])
 
+
+BOT_PAGE = r"""<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SALAYTA Bot Lab</title>
+<style>body{margin:0;padding:18px;background:#0b1324;color:#edf4ff;font-family:system-ui;max-width:850px;margin:auto}.card{background:#142039;border:1px solid #2b3c5b;border-radius:14px;padding:15px;margin:12px 0}input,button,select{width:100%;padding:12px;margin:5px 0;border-radius:9px;border:1px solid #334968;background:#0d182d;color:white;font:inherit}button{background:#125273;cursor:pointer}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chat{height:260px;overflow:auto;background:#08111f;padding:12px;border-radius:10px}.msg{white-space:pre-wrap;background:#172943;padding:10px;border-radius:9px;margin:7px 0}.muted{color:#9aabc3;font-size:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}</style>
+<main><h2>SALAYTA — مختبر بوت الشات</h2><p class="muted">بوت أوامر تجريبي يعمل على خادم SALAYTA فقط، وليس داخل Garena.</p>
+<section class="card"><input id="token" type="password" placeholder="رمز الإدارة X-SALAYTA-TOKEN"><div class="row"><button onclick="health()">فحص الخدمة</button><button onclick="players()">تحديث اللاعبين</button></div><div id="status" class="muted">أدخل رمز الإدارة ثم حدّث اللاعبين</div></section>
+<section class="card"><select id="pid"><option value="">حمّل اللاعبين أولاً</option></select><p class="muted">اختر لاعب اختبار local- من قاعدة SALAYTA.</p><div id="chat" class="chat"></div><div class="row"><input id="msg" placeholder="!help أو !status أو !players أو !room" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">إرسال</button></div><div class="row"><button onclick="quick('!help')">!help</button><button onclick="quick('!status')">!status</button><button onclick="quick('!players')">!players</button><button onclick="quick('!room')">!room</button></div></section></main>
+<script>const $=x=>document.getElementById(x);async function api(p,m='GET',b){let h={'Content-Type':'application/json'};if($('token').value)h['X-SALAYTA-TOKEN']=$('token').value;let r=await fetch(p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||r.status);return d}function say(w,t){let e=document.createElement('div');e.className='msg';e.textContent=w+': '+t;$('chat').appendChild(e);$('chat').scrollTop=$('chat').scrollHeight}async function health(){try{let d=await api('/api/health');$('status').textContent='متصل: '+d.service+' — '+d.mode}catch(e){$('status').textContent=e.message}}async function players(){try{let d=await api('/api/state');$('pid').innerHTML=d.players.map(p=>'<option value="'+p.id+'">'+p.nickname+' — '+p.id+'</option>').join('')||'<option value="">لا يوجد لاعبون</option>';$('status').textContent='تم تحميل '+d.players.length+' لاعب اختبار'}catch(e){$('status').textContent=e.message}}async function send(){let id=$('pid').value,m=$('msg').value.trim();if(!id||!m)return;$('msg').value='';say('أنت',m);try{let d=await api('/api/bot/command','POST',{player_id:id,message:m});say('SALAYTA BOT',d.reply)}catch(e){say('خطأ',e.message)}}function quick(s){$('msg').value=s;send()}health();</script></html>"""
+@app.get("/bot")
+def bot_console():
+    return render_template_string(BOT_PAGE)
+
+
 # Ensure schema exists under Gunicorn as well as direct Python execution.
 init_db()
 
